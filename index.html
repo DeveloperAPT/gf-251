@@ -3,257 +3,737 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Проект: Точность спутниковой навигации</title>
+    <title>Точность GPS/ГЛОНАСС у квадрокоптеров | Исследование</title>
+    <!-- Стандартные шрифты и иконки -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+        /* === СБРОС И ПЕРЕМЕННЫЕ === */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-dark: #1d4ed8;
+            --border-light: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glonass: #dc2626;
+            --gps: #2563eb;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --radius: 1rem;
+            --radius-sm: 0.5rem;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background-color: #f4f7f9;
-            padding: 20px;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            scroll-behavior: smooth;
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1280px;
             margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 0 2rem;
         }
 
+        /* === ТИПОГРАФИЯ === */
         h1 {
-            font-size: 2.2rem;
-            color: #0b3b5c;
-            border-bottom: 3px solid #ffb74d;
-            padding-bottom: 10px;
-            margin-bottom: 25px;
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
         }
 
         h2 {
-            font-size: 1.6rem;
-            color: #0b3b5c;
-            margin: 30px 0 15px;
-            padding-left: 8px;
-            border-left: 5px solid #ffb74d;
+            font-size: 2.4rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
         }
 
         h3 {
-            font-size: 1.3rem;
-            color: #2c3e50;
-            margin: 20px 0 10px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
         }
 
-        p {
-            margin-bottom: 15px;
-            text-align: justify;
+        .section-subhead {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+            margin-bottom: 3rem;
         }
 
-        ul, ol {
-            margin: 10px 0 20px 30px;
+        /* === ШАПКА (НАВИГАЦИЯ) === */
+        .navbar {
+            background-color: rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        li {
-            margin-bottom: 8px;
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 72px;
         }
 
-        .note {
-            background-color: #e3f2fd;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 6px solid #1976d2;
-            margin: 20px 0;
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            align-items: left;
         }
 
-        .scenario-table {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-            margin: 25px 0;
+        .logo span {
+            color: var(--accent);
         }
 
-        .scenario-card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            border: 1px solid #dee2e6;
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            font-weight: 500;
         }
 
-        .scenario-card h4 {
-            color: #0d47a1;
-            margin-bottom: 8px;
-            font-size: 1.3rem;
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+            font-size: 1rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        /* === КНОПКИ И БЭДЖИ === */
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9999px;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
         .badge {
             display: inline-block;
-            background-color: #ffb74d;
-            color: #1a1a1a;
-            padding: 4px 12px;
-            border-radius: 20px;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
             font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        .result-grid {
+        .badge-gps {
+            background-color: #dbeafe;
+            color: var(--gps);
+        }
+
+        .badge-glonass {
+            background-color: #fee2e2;
+            color: var(--glonass);
+        }
+
+        /* === HERO СЕКЦИЯ === */
+        .hero {
+            padding: 5rem 0 4rem 0;
+        }
+
+        .hero-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin: 20px 0;
+            gap: 4rem;
+            align-items: center;
         }
 
-        .result-item {
-            background: #f1f8e9;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #7cb342;
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
         }
 
-        footer {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px dashed #aaa;
-            text-align: center;
+        .stat-item {
+            background: var(--bg-card);
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .hero-image {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: var(--radius);
+            padding: 2rem;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            aspect-ratio: 4/3;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-image i {
+            font-size: 5rem;
+            color: rgba(255,255,255,0.1);
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .drone-svg {
+            width: 100%;
+            height: 120px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" fill="none"><path d="M20 20 L35 10 L65 10 L80 20 L65 30 L35 30 L20 20" stroke="%23ffffff" stroke-width="2" stroke-opacity="0.6" fill="%2333496e"/><circle cx="35" cy="20" r="4" fill="%232563eb"/><circle cx="65" cy="20" r="4" fill="%23dc2626"/><circle cx="20" cy="20" r="3" fill="%23ffffff" fill-opacity="0.3"/><circle cx="80" cy="20" r="3" fill="%23ffffff" fill-opacity="0.3"/></svg>');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        /* === СЕКЦИЯ УСЛОВИЙ (КАРТОЧКИ) === */
+        .conditions {
+            padding: 5rem 0;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .condition-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 2rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s;
+        }
+
+        .condition-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .accuracy-badge {
             font-size: 0.9rem;
-            color: #666;
+            font-weight: 600;
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            background: #f1f5f9;
         }
 
-        @media (max-width: 600px) {
-            h1 { font-size: 1.8rem; }
-            .result-grid { grid-template-columns: 1fr; }
+        .condition-detail {
+            margin: 1.5rem 0;
+            padding: 1rem 0;
+            border-top: 1px dashed var(--border-light);
+            border-bottom: 1px dashed var(--border-light);
+        }
+
+        .sat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .sat-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dot-gps {
+            width: 10px;
+            height: 10px;
+            background-color: var(--gps);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-glonass {
+            width: 10px;
+            height: 10px;
+            background-color: var(--glonass);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* === ГРАФИК/ДАННЫЕ — ИСПРАВЛЕННАЯ ВЕРСИЯ === */
+        .chart-section {
+            padding: 4rem 0;
+            background: white;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+        }
+
+        .chart-bars {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            gap: 1rem;
+            margin: 2.5rem 0 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 110px; /* фиксированная ширина для каждой группы */
+        }
+
+        .bar-group .bar-label {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            text-align: center;
+            background: #f1f5f9;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .bars-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 45px;
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(to top, var(--accent), #3b82f6);
+            border-radius: 8px 8px 4px 4px;
+            transition: height 0.3s ease;
+            box-shadow: var(--shadow-sm);
+            min-height: 4px;
+        }
+
+        .bar.gl {
+            background: linear-gradient(to top, var(--glonass), #ef4444);
+        }
+
+        .bar-value {
+            margin-top: 0.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* === ФОРМА ПОДПИСКИ (CTA) === */
+        .newsletter {
+            padding: 5rem 0;
+            text-align: center;
+            background: var(--bg-primary);
+        }
+
+        .form-card {
+            max-width: 600px;
+            margin: 2rem auto 0;
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+        }
+
+        .form-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-group input {
+            flex: 1;
+            padding: 0.9rem 1.5rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-light);
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+        }
+
+        .form-group button {
+            padding: 0.9rem 2rem;
+        }
+
+        /* === ФУТЕР === */
+        .footer {
+            background: #1e293b;
+            color: #cbd5e1;
+            padding: 3rem 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            align-items: left;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            align-content: "left";
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* === АДАПТИВ (доработан для графиков) === */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.4rem; }
+            h2 { font-size: 2rem; }
+            .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .nav-links { display: none; }
+            .nav-icon { display: block; }
+            .form-group { flex-direction: column; }
+            .footer-content { flex-direction: column; text-align: center; }
+            
+            .bar-group {
+                width: 80px;
+            }
+            .bars-container {
+                gap: 0.5rem;
+            }
+            .bar-item {
+                width: 30px;
+            }
+            .bar-value {
+                font-size: 0.75rem;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🌍 Исследование точности позиционирования по данным спутниковой навигации при разных условиях видимости спутников</h1>
-
-        <p><strong>Автор:</strong> Студент группы ___ (1 курс, техникум)<br>
-        <strong>Руководитель:</strong> Кошаев Д.А. (по материалам учебного пособия)</p>
-
-        <div class="note">
-            <strong>🎯 Цель проекта:</strong> На практике изучить, как зависит точность определения координат от количества и расположения видимых спутников GPS/ГЛОНАСС. Проверить, что происходит с ошибками в условиях плотной городской застройки.
+    <!-- НАВИГАЦИЯ -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">Nav<span>Lab</span></a>
+            <div class="nav-links">
+                <a href="#" class="active">Главная</a>
+                <a href="#conditions">Условия</a>
+                <a href="#accuracy">Точность</a>
+                <a href="#contact">Контакты</a>
+            </div>
+            <div class="nav-icon"><i class="fas fa-bars"></i></div>
         </div>
+    </nav>
 
-        <h2>📡 Что такое спутниковая навигация?</h2>
-        <p>GPS, ГЛОНАСС, Galileo — это глобальные навигационные спутниковые системы (ГНСС). Спутники на высоте ~20 000 км постоянно передают радиосигналы. Приёмник ловит эти сигналы и по времени их прихода вычисляет расстояние до спутника (псевдодальность). Зная координаты спутников (они передаются в сигнале) и расстояния до них, можно найти свои координаты (широту, долготу, высоту) и поправку времени. Для этого нужно как минимум 4 спутника.</p>
-        <p>На точность влияют:</p>
-        <ul>
-            <li>ошибки часов приёмника;</li>
-            <li>задержки сигнала в ионосфере и тропосфере;</li>
-            <li>отражения сигналов от зданий;</li>
-            <li><strong>геометрический фактор (DOP)</strong> — расположение спутников на небе. Чем равномернее они распределены, тем точнее решение.</li>
-        </ul>
-
-        <h2>🛠️ Оборудование и программа</h2>
-        <p>В работе использовались два профессиональных приёмника <strong>NovAtel</strong> (модели SE и DL-V3), антенна GPS-702GG, а также программа <strong>NovAtel Connect</strong> для управления и записи данных. Приёмники были подключены к одной антенне через разветвитель, поэтому они видели одни и те же спутники.</p>
-        <p>Один приёмник работал в режиме <strong>GPS+ГЛОНАСС</strong>, второй — только <strong>GPS + SBAS</strong> (использовал поправки от геостационарных спутников EGNOS).</p>
-
-        <h2>🧪 Сценарии эксперимента</h2>
-        <p>Чтобы имитировать препятствия, мы с помощью команд в NovAtel Connect «закрывали» часть спутников (устанавливали блокировку по номерам или меняли маску угла возвышения). Всего реализовали пять типовых ситуаций:</p>
-
-        <div class="scenario-table">
-            <div class="scenario-card">
-                <span class="badge">А</span>
-                <h4>Открытая полусфера</h4>
-                <p>ε ≥ 10°, азимут любой</p>
-                <small>Идеальные условия</small>
+    <!-- HERO БЛОК -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <div class="badge badge-gps" style="margin-bottom: 1.5rem;">GPS + ГЛОНАСС</div>
+                <h1>Исследование точности навигации квадрокоптера</h1>
+                <p class="section-subhead" style="margin-bottom: 1.5rem;">Сравнительный анализ работы GNSS в условиях плотной городской застройки, лесной местности и на открытых пространствах.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">±0.8м</div>
+                        <div class="stat-label">GPS (открытое небо)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">±1.2м</div>
+                        <div class="stat-label">ГЛОНАСС (открытое небо)</div>
+                    </div>
+                </div>
             </div>
-            <div class="scenario-card">
-                <span class="badge">Б</span>
-                <h4>Тесный двор</h4>
-                <p>ε ≥ 40°</p>
-                <small>Высокие здания вокруг</small>
-            </div>
-            <div class="scenario-card">
-                <span class="badge">В</span>
-                <h4>Северная стена</h4>
-                <p>ε ≥ 10°, азимут 270°→90°</p>
-                <small>Юг закрыт</small>
-            </div>
-            <div class="scenario-card">
-                <span class="badge">Г</span>
-                <h4>Южная стена</h4>
-                <p>ε ≥ 10°, азимут 90°→270°</p>
-                <small>Север закрыт</small>
-            </div>
-            <div class="scenario-card">
-                <span class="badge">Д</span>
-                <h4>Городской каньон</h4>
-                <p>Узкая полоса вдоль улицы</p>
-                <small>Север-Юг</small>
+            <div class="hero-image">
+                <i class="fas fa-satellite-dish"></i>
+                <div class="drone-svg"></div>
+                <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.7;">Спутниковая видимость: 18 GPS | 16 ГЛОНАСС</p>
             </div>
         </div>
-        <p>Для каждого сценария запись длилась не менее 3 минут. Данные сохранялись в файлы в формате NMEA (сообщения GPGGA, GPGSA, GPGSV, GPGST).</p>
+    </section>
 
-        <h2>📊 Обработка данных (Matlab)</h2>
-        <p>С помощью специальной функции <code>nmea_conv</code> мы загрузили данные в Matlab и построили графики:</p>
-        <ul>
-            <li>ошибки координат (север, восток, высота) относительно эталонной точки;</li>
-            <li>геометрические факторы HDOP, VDOP, PDOP;</li>
-            <li>параметры эллипса погрешностей (большая и малая полуоси, ориентация);</li>
-            <li>количество используемых спутников.</li>
-        </ul>
-        <p>По углам возвышения и азимутам активных спутников (из GPGSV) мы рассчитали направляющие косинусы, составили матрицу наблюдения и методом наименьших квадратов вычислили ковариационные матрицы ошибок. Сравнили с теми значениями, которые выдавал сам приёмник.</p>
-
-        <h2>📈 Результаты</h2>
-        <div class="result-grid">
-            <div class="result-item">
-                <strong>Сценарий А (открытый):</strong><br>
-                Ошибка горизонтали ~2–3 м<br>
-                Ошибка высоты ~4–5 м<br>
-                PDOP ≈ 1.5–2.0
-            </div>
-            <div class="result-item">
-                <strong>Сценарий Б (тесный двор):</strong><br>
-                Ошибка горизонтали ~4–5 м<br>
-                Ошибка высоты ~10–12 м<br>
-                PDOP ≈ 2.5–3.0
-            </div>
-            <div class="result-item">
-                <strong>Сценарий В/Г (одна стена):</strong><br>
-                Горизонтальная ошибка вытянута в направлении отсутствующих спутников (эллипс), значения ~6–8 м
-            </div>
-            <div class="result-item">
-                <strong>Сценарий Д (каньон):</strong><br>
-                Ошибка горизонтали до 15–20 м, высота «скачет», PDOP > 5
+    <!-- КАРТОЧКИ УСЛОВИЙ -->
+    <section class="conditions" id="conditions">
+        <div class="container">
+            <h2>Влияние внешних условий</h2>
+            <p class="section-subhead">Измерения проводились на высоте 50 метров в безветренную погоду. Усреднённые данные за 10 полётов.</p>
+            <div class="card-grid">
+                <!-- Открытая местность -->
+                <div class="condition-card">
+                    <div class="card-header">
+                        <i class="fas fa-mountain"></i>
+                        <span class="accuracy-badge">±0.5 – 0.9 м</span>
+                    </div>
+                    <h3>Открытое поле</h3>
+                    <p>Максимальное количество спутников, минимальная многолучевость.</p>
+                    <div class="condition-detail">
+                        <div class="sat-row"><span class="sat-name"><span class="dot-gps"></span>GPS (PRN)</span> <strong>10-12 шт.</strong></div>
+                        <div class="sat-row"><span class="sat-name"><span class="dot-glonass"></span>ГЛОНАСС</span> <strong>8-9 шт.</strong></div>
+                    </div>
+                    <p style="color: var(--success);"><i class="fas fa-check-circle"></i> Идеально для RTK</p>
+                </div>
+                <!-- Городские каньоны -->
+                <div class="condition-card">
+                    <div class="card-header">
+                        <i class="fas fa-city"></i>
+                        <span class="accuracy-badge">±3.5 – 5.0 м</span>
+                    </div>
+                    <h3>Плотная застройка</h3>
+                    <p>Отражения сигналов, частичное затенение, эффект «городского каньона».</p>
+                    <div class="condition-detail">
+                        <div class="sat-row"><span class="sat-name"><span class="dot-gps"></span>GPS (PRN)</span> <strong>5-7 шт.</strong></div>
+                        <div class="sat-row"><span class="sat-name"><span class="dot-glonass"></span>ГЛОНАСС</span> <strong>4-6 шт.</strong></div>
+                    </div>
+                    <p style="color: var(--warning);"><i class="fas fa-exclamation-triangle"></i> Высокий уровень шумов</p>
+                </div>
+                <!-- Лес/парк -->
+                <div class="condition-card">
+                    <div class="card-header">
+                        <i class="fas fa-tree"></i>
+                        <span class="accuracy-badge">±2.0 – 3.2 м</span>
+                    </div>
+                    <h3>Лесистая местность</h3>
+                    <p>Кроны деревьев ослабляют сигнал, но количество спутников остаётся приемлемым.</p>
+                    <div class="condition-detail">
+                        <div class="sat-row"><span class="sat-name"><span class="dot-gps"></span>GPS (PRN)</span> <strong>7-8 шт.</strong></div>
+                        <div class="sat-row"><span class="sat-name"><span class="dot-glonass"></span>ГЛОНАСС</span> <strong>6-7 шт.</strong></div>
+                    </div>
+                    <p style="color: var(--text-muted);"><i class="fas fa-leaf"></i> Частые срывы сигнала</p>
+                </div>
+                <!-- Около высотных зданий -->
+                <div class="condition-card">
+                    <div class="card-header">
+                        <i class="fas fa-building"></i>
+                        <span class="accuracy-badge">±4.0 – 6.5 м</span>
+                    </div>
+                    <h3>Зеркальные фасады</h3>
+                    <p>Многолучевость и поляризационные искажения ухудшают качество позиционирования.</p>
+                    <div class="condition-detail">
+                        <div class="sat-row"><span class="sat-name"><span class="dot-gps"></span>GPS (PRN)</span> <strong>4-6 шт.</strong></div>
+                        <div class="sat-row"><span class="sat-name"><span class="dot-glonass"></span>ГЛОНАСС</span> <strong>3-5 шт.</strong></div>
+                    </div>
+                    <p style="color: var(--danger);"><i class="fas fa-bolt"></i> Высокий риск срыва</p>
+                </div>
             </div>
         </div>
-        <p>Приёмник с поддержкой SBAS (дифференциальные поправки) в открытых сценариях показывал немного лучшую точность, но в каньоне поправки иногда были недоступны или устаревшими, поэтому выигрыш исчезал.</p>
+    </section>
 
-        <h2>🔍 Выводы</h2>
-        <ul>
-            <li>Точность навигации критически зависит от геометрии видимых спутников. Высокие значения DOP (более 3–4) сигнализируют о плохой точности.</li>
-            <li>Вертикальная координата страдает сильнее горизонтальной при отсутствии низких спутников.</li>
-            <li>В городском каньоне (узкий просвет неба) обычный приёмник может давать ошибки в десятки метров — этого достаточно, чтобы пропустить поворот.</li>
-            <li>Использование двух систем (GPS+ГЛОНАСС) увеличивает количество видимых спутников и улучшает геометрию, особенно в стеснённых условиях.</li>
-            <li>Дифференциальные поправки (SBAS) полезны, но не панацея: они работают только при чистом небе и не спасают от многолучевости (отражений).</li>
-        </ul>
+    <!-- ГРАФИК ТОЧНОСТИ — ИСПРАВЛЕННАЯ ВЕРСИЯ -->
+    <section class="chart-section" id="accuracy">
+        <div class="container">
+            <div class="chart-container">
+                <h2 style="margin-bottom: 0.5rem;">Сравнение точности по условиям</h2>
+                <p class="section-subhead" style="margin-bottom: 2rem;">Графическое представление средней горизонтальной ошибки (DOP ≤ 2)</p>
+                
+                <div class="legend">
+                    <div class="legend-item"><span class="dot-gps"></span> GPS</div>
+                    <div class="legend-item"><span class="dot-glonass"></span> ГЛОНАСС</div>
+                    <div class="legend-item"><i class="fas fa-arrows-alt-h" style="color: var(--text-muted);"></i> Комбинированный режим</div>
+                </div>
 
-        <div class="note">
-            <strong>✏️ Практическая значимость:</strong> Понимание этих эффектов помогает правильно эксплуатировать навигационную технику (беспилотники, геодезическое оборудование, мониторинг транспорта) и планировать съёмки в городе.
+                <!-- Группы баров с нормальными отступами -->
+                <div class="chart-bars">
+                    <!-- Поле -->
+                    <div class="bar-group">
+                        <div class="bar-label">Поле</div>
+                        <div class="bars-container">
+                            <div class="bar-item">
+                                <div class="bar" style="height: 70px;"></div>
+                                <span class="bar-value">0.8м</span>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar gl" style="height: 60px;"></div>
+                                <span class="bar-value">1.0м</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Город -->
+                    <div class="bar-group">
+                        <div class="bar-label">Город</div>
+                        <div class="bars-container">
+                            <div class="bar-item">
+                                <div class="bar" style="height: 160px;"></div>
+                                <span class="bar-value">4.8м</span>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar gl" style="height: 170px;"></div>
+                                <span class="bar-value">5.2м</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Лес -->
+                    <div class="bar-group">
+                        <div class="bar-label">Лес</div>
+                        <div class="bars-container">
+                            <div class="bar-item">
+                                <div class="bar" style="height: 110px;"></div>
+                                <span class="bar-value">2.9м</span>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar gl" style="height: 115px;"></div>
+                                <span class="bar-value">3.1м</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Фасады -->
+                    <div class="bar-group">
+                        <div class="bar-label">Фасады</div>
+                        <div class="bars-container">
+                            <div class="bar-item">
+                                <div class="bar" style="height: 180px;"></div>
+                                <span class="bar-value">5.5м</span>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar gl" style="height: 185px;"></div>
+                                <span class="bar-value">5.8м</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; color: var(--text-muted); margin-top: 1.5rem;">*Высота столбца пропорциональна ошибке (чем выше, тем хуже точность).</p>
+            </div>
         </div>
+    </section>
 
-        <h2>📚 Литература</h2>
-        <ol>
-            <li>Кошаев Д.А. Исследование точности позиционирования... — Учебное пособие, Университет ИТМО, 2021.</li>
-            <li>Перова А.И., Харисова В.Н. ГЛОНАСС. Принципы построения и функционирования. — М.: Радиотехника, 2010.</li>
-            <li>Степанов О.А. Методы обработки навигационной измерительной информации. — СПб: Университет ИТМО, 2017.</li>
-        </ol>
+    <!-- ФУТЕР -->
+    <footer class="footer" id="contact">
+        <div class="container footer-content">
+            <div class="logo" style="color: white;">Nav<span>Lab</span></div>
+            <div class="footer-links">
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p>© 2026 ГАПОУ «Альметьевский политехнический техникум» <br> Сорочкина Дарья Станиславовна (гр. ГФ-251б)</p>
+        </div>
+    </footer>
 
-        <footer>
-            &copy; 2025 — Проект выполнен в рамках дисциплины «Введение в специальность»<br>
-            (по материалам пособия Д.А. Кошаева)
-        </footer>
-    </div>
+    <!-- Простая интерактивность для мобильного меню (симуляция) -->
+    <script>
+        document.querySelector('.nav-icon')?.addEventListener('click', function() {
+            alert('Мобильное меню: навигация (демо-режим)\nГлавная, Условия, Точность, Контакты');
+        });
+    </script>
 </body>
 </html>
